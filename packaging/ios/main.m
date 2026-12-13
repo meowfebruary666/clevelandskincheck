@@ -6,24 +6,53 @@
 #endif
 
 @interface ShopDelegate : NSObject <UIApplicationDelegate>
-@property(nonatomic,strong) UIWindow *window;
 @end
 
 @implementation ShopDelegate
-- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)options {
-    CGRect frame = [[UIScreen mainScreen] bounds];
-    self.window = [[UIWindow alloc] initWithFrame:frame];
+@end
+
+@interface ShopSceneDelegate : NSObject <UIWindowSceneDelegate, WKNavigationDelegate>
+@property(nonatomic,strong) UIWindow *window;
+@property(nonatomic,strong) WKWebView *browser;
+@property(nonatomic) BOOL retried;
+@end
+
+@implementation ShopSceneDelegate
+
+- (void)scene:(UIScene *)scene willConnectToSession:(UISceneSession *)session
+      options:(UISceneConnectionOptions *)options {
+    self.window = [[UIWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
     UIViewController *controller = [[UIViewController alloc] init];
     WKWebViewConfiguration *config = [[WKWebViewConfiguration alloc] init];
     config.mediaTypesRequiringUserActionForPlayback = 0;
-    WKWebView *browser = [[WKWebView alloc] initWithFrame:frame configuration:config];
-    controller.view = browser;
+    self.browser = [[WKWebView alloc] initWithFrame:self.window.bounds configuration:config];
+    self.browser.navigationDelegate = self;
+    controller.view = self.browser;
     self.window.rootViewController = controller;
     [self.window makeKeyAndVisible];
-    NSString *path = [[NSBundle mainBundle] pathForResource:@"index" ofType:@"html"];
-    NSString *page = [NSString stringWithContentsOfFile:path encoding:NSUTF8StringEncoding error:0];
-    [browser loadHTMLString:page baseURL:0];
-    return 1;
+    [self loadPage];
+}
+
+- (void)loadPage {
+    NSURL *url = [[NSBundle mainBundle] URLForResource:@"index" withExtension:@"html"];
+    if (url) {
+        [self.browser loadFileURL:url allowingReadAccessToURL:url];
+    } else {
+        [self showError];
+    }
+}
+
+- (void)showError {
+    [self.browser loadHTMLString:@"<body style='background:#252527;color:white;font:48px system-ui'>couldn’t load skin check. please reopen the app.</body>" baseURL:0];
+}
+
+- (void)webViewWebContentProcessDidTerminate:(WKWebView *)webView {
+    if (self.retried) {
+        [self showError];
+        return;
+    }
+    self.retried = 1;
+    [self loadPage];
 }
 @end
 

@@ -25,12 +25,12 @@ else:
         '/usr/lib/libSystem.B.dylib':['dyld_stub_binder'],
         '/usr/lib/libobjc.A.dylib':['__objc_empty_cache','_objc_alloc','_objc_alloc_init',
             '_objc_autoreleasePoolPop','_objc_autoreleasePoolPush','_objc_msgSend',
-            '_objc_release','_objc_retainAutoreleasedReturnValue','_objc_storeStrong',
-            '_objc_unsafeClaimAutoreleasedReturnValue'],
-        'Foundation':['_OBJC_CLASS_$_NSBundle','_OBJC_CLASS_$_NSObject',
-                      '_OBJC_METACLASS_$_NSObject','_OBJC_CLASS_$_NSString'],
+            '_objc_release','_objc_retain','_objc_retainAutoreleasedReturnValue','_objc_storeStrong',
+            '_objc_unsafeClaimAutoreleasedReturnValue','_OBJC_CLASS_$_NSObject',
+            '_OBJC_METACLASS_$_NSObject'],
+        'Foundation':['_OBJC_CLASS_$_NSBundle'],
         'CoreFoundation':['___CFConstantStringClassReference'],
-        'UIKit':['_UIApplicationMain','_OBJC_CLASS_$_UIScreen','_OBJC_CLASS_$_UIViewController',
+        'UIKit':['_UIApplicationMain','_OBJC_CLASS_$_UIViewController',
                  '_OBJC_CLASS_$_UIWindow'],
         'WebKit':['_OBJC_CLASS_$_WKWebView','_OBJC_CLASS_$_WKWebViewConfiguration']
     }
@@ -53,12 +53,26 @@ exports:
         '-no_adhoc_codesign','-o',binary,root/'main.o',*stubs)
 binary.chmod(0o755)
 for size,scale in [(120,2),(180,3)]:
-    run('convert','packaging/icon.png','-resize',str(size),app/f'Icon60@{scale}x.png')
+    icon = app/f'Icon60@{scale}x.png'
+    if platform.system() == 'Darwin':
+        run('sips', '-z', str(size), str(size), 'packaging/icon.png','--out',icon)
+    else:
+        run('convert','packaging/icon.png','-resize',str(size),icon)
 info = dict(CFBundleName='skin check', CFBundleDisplayName='skin check',
     CFBundleExecutable='SkinCheck',CFBundleIdentifier='app.skincheck.tracker',
-    CFBundleShortVersionString='1.0.0',CFBundleVersion='1',CFBundlePackageType='APPL',
+    CFBundleShortVersionString='1.0.1',CFBundleVersion='2',CFBundlePackageType='APPL',
     CFBundleInfoDictionaryVersion='6.0',CFBundleDevelopmentRegion='en',LSRequiresIPhoneOS=True,
     UIDeviceFamily=[1],MinimumOSVersion='16.0',UILaunchScreen={},UIUserInterfaceStyle='Dark',
+    UIApplicationSceneManifest={
+        'UIApplicationSupportsMultipleScenes': False,
+        'UISceneConfigurations': {
+            'UIWindowSceneSessionRoleApplication': [{
+                'UISceneConfigurationName':'main',
+                'UISceneClassName':'UIWindowScene',
+                'UISceneDelegateClassName':'ShopSceneDelegate'
+            }]
+        }
+    },
     CFBundleSupportedPlatforms=['iPhoneOS'], UIRequiredDeviceCapabilities=['arm64'],
     CFBundleIcons={'CFBundlePrimaryIcon':{'CFBundleIconFiles':['Icon60']}})
 (app/'Info.plist').write_bytes(plistlib.dumps(info))
