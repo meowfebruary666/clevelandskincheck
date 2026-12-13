@@ -4,6 +4,8 @@ checks the fortnite item shop for cleveland brown. it refreshes every five minut
 
 ## downloads
 
+[android apk](https://github.com/meowfebruary666/clevelandskincheck/raw/refs/tags/v1.0.0/downloads/v1.0.0/skin-check.apk) · [iphone ipa (unsigned)](https://github.com/meowfebruary666/clevelandskincheck/raw/refs/tags/v1.0.0/downloads/v1.0.0/skin-check-unsigned.ipa) · [windows setup](https://github.com/meowfebruary666/clevelandskincheck/raw/refs/tags/v1.0.0/downloads/v1.0.0/skin-check-setup.exe) · [checksums](https://github.com/meowfebruary666/clevelandskincheck/raw/refs/tags/v1.0.0/downloads/v1.0.0/SHA256SUMS.txt)
+
 - android 8 or newer with a current system webview — signed apk. only internet access is requested.
 - iphone with ios 16 or newer — unsigned arm64 ipa. a valid apple signing identity and matching provisioning profile are required before device installation. this is a development build.
 - windows 10 or 11 — unsigned per-user setup. open “skin check” from the start menu. uses microsoft edge or the default html handler. uninstall from installed apps.
