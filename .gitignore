@@ -1,0 +1,10 @@
+/build/
+/dist/
+__pycache__/
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.key
+.env*
+.DS_Store
