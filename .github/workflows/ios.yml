@@ -1,0 +1,25 @@
+name: iphone launch
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['packaging/ios/**', '.github/workflows/ios.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Fetch the public source at this commit
+        run: |
+          git clone --no-checkout "https://github.com/${GITHUB_REPOSITORY}.git" .
+          git checkout --detach "$GITHUB_SHA"
+      - name: Check iPhone startup
+        run: bash packaging/ios/test-launch.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone-build
+          path: |
+            dist/skin-check-unsigned.ipa
+            build/ios/launch.png
